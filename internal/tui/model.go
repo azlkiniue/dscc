@@ -12,6 +12,7 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
 	table "github.com/charmbracelet/lipgloss/table"
+	"github.com/dustin/go-humanize"
 )
 
 type Model struct {
@@ -230,7 +231,14 @@ func (m *Model) View() string {
 	end := min(m.scrollPos+avail, len(m.list))
 	for i := m.scrollPos; i < end; i++ {
 		c := m.list[i]
-		age := c.Age.String()
+		var age string
+		if !c.FinishedAt.IsZero() {
+			age = humanize.Time(c.FinishedAt)
+		} else if !c.CreatedAt.IsZero() {
+			age = humanize.Time(c.CreatedAt)
+		} else {
+			age = c.Age.String()
+		}
 		name := c.Name
 		id := c.ID
 		if len(id) > 12 {

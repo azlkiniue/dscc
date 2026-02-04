@@ -10,6 +10,7 @@ import (
 	"github.com/azlkiniue/dscc/internal/docker"
 	"github.com/azlkiniue/dscc/internal/stale"
 	"github.com/azlkiniue/dscc/internal/tui"
+	"github.com/dustin/go-humanize"
 
 	tea "github.com/charmbracelet/bubbletea"
 )
@@ -60,7 +61,16 @@ func main() {
 			if len(id) > 12 {
 				id = id[:12]
 			}
-			fmt.Printf("%10s\t%-20s\t%s\t%s\n", c.Age.String(), c.Name, id, c.Image)
+			// Prefer a human-friendly time (e.g. "3 hours ago").
+			var ageStr string
+			if !c.FinishedAt.IsZero() {
+				ageStr = humanize.Time(c.FinishedAt)
+			} else if !c.CreatedAt.IsZero() {
+				ageStr = humanize.Time(c.CreatedAt)
+			} else {
+				ageStr = c.Age.String()
+			}
+			fmt.Printf("%s\t%-20s\t%s\t%s\n", ageStr, c.Name, id, c.Image)
 		}
 		return
 	}
