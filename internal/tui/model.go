@@ -210,19 +210,41 @@ func (m *Model) View() string {
 	cellStyle := lipgloss.NewStyle().Padding(0, 1)
 	oddRowStyle := cellStyle.Foreground(lipgloss.Color("244"))
 	evenRowStyle := cellStyle.Foreground(lipgloss.Color("250"))
+	// style for the currently focused (cursor) row
+	highlightStyle := cellStyle.Background(lipgloss.Color("51")).Foreground(lipgloss.Color("0")).Bold(true)
+	// style for selected rows (when space/selected)
+	selectedStyle := cellStyle.Foreground(lipgloss.Color("1")).Bold(true)
 
 	t := table.New().
 		Border(lipgloss.NormalBorder()).
 		BorderStyle(lipgloss.NewStyle().Foreground(lipgloss.Color("51"))).
 		StyleFunc(func(row, col int) lipgloss.Style {
-			switch {
-			case row == table.HeaderRow:
+			// header
+			if row == table.HeaderRow {
 				return headerStyle
-			case row%2 == 0:
-				return evenRowStyle
-			default:
+			}
+			// map the table row back to the index in m.list.
+			idx := m.scrollPos + row
+			// bounds check (defensive)
+			if idx < 0 || idx >= len(m.list) {
+				if row%2 == 0 {
+					return evenRowStyle
+				}
 				return oddRowStyle
 			}
+			// focused row gets the highlight style
+			if idx == m.cursor {
+				return highlightStyle
+			}
+			// selected rows get their own style
+			if m.selected[m.list[idx].ID] {
+				return selectedStyle
+			}
+			// fall back to alternating row colors
+			if row%2 == 0 {
+				return evenRowStyle
+			}
+			return oddRowStyle
 		}).
 		Headers("#", "AGE", "NAME", "CONTAINER", "IMAGE")
 
@@ -252,7 +274,7 @@ func (m *Model) View() string {
 		if m.selected[c.ID] {
 			sel = "x"
 		}
-		t.Row(fmt.Sprintf("%d[%s]", i+1, sel), age, name, id, image)
+		t.Row(fmt.Sprintf("%d. [%s]", i+1, sel), age, name, id, image)
 	}
 
 	b.WriteString(t.Render())
