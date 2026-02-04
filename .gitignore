@@ -1,0 +1,39 @@
+.DS_Store
+
+# Binaries for programs and plugins
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+dscc
+
+# Test / coverage / profiling output
+coverage.out
+*.coverprofile
+*.out
+profile.out
+
+# Dependency directories
+vendor/
+
+# Go workspace
+go.work
+go.work.sum
+
+# Editor directories and files
+.idea/
+.vscode/
+*.swp
+*~
+
+# Temporary files
+tmp/
+
+# Opencode artifacts (should not be committed)
+.opencode/
+
+# Other
+*.log
+!cmd/dscc
